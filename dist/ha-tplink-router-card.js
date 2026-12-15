@@ -3617,7 +3617,7 @@ const cs = Hi`
 ]), zr = /* @__PURE__ */ new Set(["all", "online", "offline"]), Mt = "none", Bn = { "2g": 1, "5g": 2, "6g": 3 }, zn = (n) => {
   const e = `${n.entity_id} ${n.label}`.toLowerCase();
   return e.includes("reconnect") ? 0 : e.includes("wlan optimization") || e.includes("rf planning") ? 1 : e.includes("reboot") || e.includes("restart") ? 2 : 10;
-}, Pn = 1e3, Pr = "dev", Hn = /* @__PURE__ */ new Map(), Et = /* @__PURE__ */ new Map(), it = "__saved__", st = /* @__PURE__ */ new Set([
+}, Pn = 1e3, Pr = "0.7.0", Hn = /* @__PURE__ */ new Map(), Et = /* @__PURE__ */ new Map(), it = "__saved__", st = /* @__PURE__ */ new Set([
   "tplink_router",
   "tplink_deco",
   "omada",
@@ -6008,7 +6008,7 @@ ht.properties = {
 }, ht.styles = cs;
 let Bt = ht;
 customElements.get("tplink-router-card") || customElements.define("tplink-router-card", Bt);
-const Gr = "dev";
+const Gr = "0.7.0";
 window.customCards = window.customCards || [];
 window.customCards.push({
   type: "tplink-router-card",
