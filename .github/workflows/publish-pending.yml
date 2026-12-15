@@ -33,6 +33,7 @@ jobs:
           echo "VITE_CARD_VERSION=$version" >> "$GITHUB_ENV"
           npm run build
           test -s dist/ha-tplink-router-card.js
+          git diff --exit-code -- dist/ha-tplink-router-card.js
       - uses: actions/upload-artifact@v4
         with:
           name: verified-card
@@ -60,7 +61,13 @@ jobs:
           set -euo pipefail
           version=$(node -p "require('./package.json').version")
           tag="v$version"
-          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then exit 1; fi
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            mkdir -p "$RUNNER_TEMP/verified-release"
+            gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern ha-tplink-router-card.js --dir "$RUNNER_TEMP/verified-release"
+            cmp dist/ha-tplink-router-card.js "$RUNNER_TEMP/verified-release/ha-tplink-router-card.js"
+            echo "tag=$tag" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           if git rev-parse --verify --quiet "refs/tags/$tag" >/dev/null; then
             test "$(git rev-parse "refs/tags/$tag^{commit}")" = "$GITHUB_SHA"
           fi
@@ -68,14 +75,14 @@ jobs:
           if [[ "$version" == *-* ]]; then flags+=(--prerelease); else flags+=(--latest); fi
           gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "TP-Link Router Card $tag" --generate-notes "${flags[@]}" dist/ha-tplink-router-card.js
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
-  validate-release:
+  validate-repository:
     needs: publish
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: hacs/action@main
         env:
-          REPOSITORY_REF: ${{ needs.publish.outputs.tag }}
+          REPOSITORY_REF: ${{ github.sha }}
         with:
           category: plugin
           repository: ${{ github.repository }}

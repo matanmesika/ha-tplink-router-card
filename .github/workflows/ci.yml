@@ -31,5 +31,7 @@ jobs:
       - name: Run tests
         run: npm test -- --run
 
-      - name: Build
-        run: npm run build
+      - name: Build and verify committed bundle
+        run: |
+          VITE_CARD_VERSION=$(node -p "require('./package.json').version") npm run build
+          git diff --exit-code -- dist/ha-tplink-router-card.js
