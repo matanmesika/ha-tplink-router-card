@@ -37,15 +37,10 @@ jobs:
         with:
           name: verified-card
           path: dist/ha-tplink-router-card.js
-  hacs:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: hacs/action@main
-        with:
-          category: plugin
   publish:
-    needs: [verify, hacs]
+    needs: verify
+    outputs:
+      tag: ${{ steps.publish.outputs.tag }}
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -58,6 +53,7 @@ jobs:
           name: verified-card
           path: dist
       - name: Publish verified card
+        id: publish
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -71,3 +67,16 @@ jobs:
           flags=()
           if [[ "$version" == *-* ]]; then flags+=(--prerelease); else flags+=(--latest); fi
           gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "TP-Link Router Card $tag" --generate-notes "${flags[@]}" dist/ha-tplink-router-card.js
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+  validate-release:
+    needs: publish
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hacs/action@main
+        env:
+          REPOSITORY_REF: ${{ needs.publish.outputs.tag }}
+        with:
+          category: plugin
+          repository: ${{ github.repository }}
+          comment: false
