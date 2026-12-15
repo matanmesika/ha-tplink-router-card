@@ -30,6 +30,7 @@ jobs:
           git diff --name-only "$BEFORE_SHA" "$GITHUB_SHA" -- .release | grep -Fx ".release/$tag"
           base="${version%%-*}"
           grep -Eq "^## (${version}|${base})( |$)" CHANGELOG.md
+          export VITE_CARD_VERSION="$version"
           echo "VITE_CARD_VERSION=$version" >> "$GITHUB_ENV"
           npm run build
           test -s dist/ha-tplink-router-card.js
